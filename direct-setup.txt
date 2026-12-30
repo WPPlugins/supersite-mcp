@@ -1,0 +1,150 @@
+SuperSite MCP 2.9.6
+Direct connections for Claude and Codex
+
+This upgrade includes all 20 free modules. No dashboard account or API key is
+needed. Your WordPress administrator approves each connection and each AI
+change. Use an HTTPS WordPress site with permalinks other than Plain.
+Direct connections support single sites only.
+
+1. Install or update
+
+For a first install, use Plugins > Add Plugin > Upload Plugin, choose
+the 2.9.6 ZIP and activate it. Upgrading from Super Site Control or the original standalone copy?
+Back up your site, deactivate the old copy and move its folder out of
+wp-content/plugins with your host's file manager. Using Delete in WordPress
+would erase its settings. Remove the old emergency loader if it remains in
+wp-content/mu-plugins. Install this version, check your module settings
+and reconnect apps. Never activate both copies.
+
+2. Choose access
+
+As the site owner, use Guided setup in Plugins or go to Settings > AI
+connections. Choose Claude or Codex and select Enable direct connections.
+If already enabled, select Continue. To add a second app, choose Connect
+another app. The administrator who enables connections is the approver.
+Use Copy URL on the Connect step. Never paste a password or key into chat.
+
+Start with read access. To allow requests for changes, go to Settings >
+SuperSite MCP. Enable Remote changes, tick Allow changes only for
+the modules you need, and save before connecting. Reconnect if you want to
+grant an existing app more permissions.
+
+API keys are separate. Key holders can read private data in enabled modules. Remove unused keys. If you only use Claude or Codex,
+leave the API key blank.
+
+3. Connect your app
+
+Claude
+Open Connectors > + Add. Add a custom connector named WordPress and
+paste the URL. Choose OAuth with Automatic registration (DCR), then Add and
+Connect. Your HTTPS site must be reachable from Claude's servers. Enable the
+connector in your chat if needed.
+
+Codex
+In Settings > MCP servers, add a Streamable HTTP server named wordpress.
+Paste the URL, save and authenticate. If using the command line, replace
+YOUR_SERVER_URL with the address copied from WordPress and run
+
+    codex mcp add wordpress --url YOUR_SERVER_URL
+    codex mcp login wordpress
+
+If the first command completes login, skip the second.
+
+Both apps
+Sign in on your WordPress site. Confirm the website and return address.
+A local app may be Codex or another program. Only approve a connection you
+just started yourself. Select Read for each required module. Select Request
+changes only where needed. Click Allow selected access. Return to the
+guide and select Check connections. Confirm the app in Connected apps.
+
+4. Try it
+
+With Plugins read access, ask “Which plugins are active?”
+With Content read and change access, ask “Create a draft page called
+Services with a heading for each service. Wait for my review.”
+
+Open the review link or go to Settings > AI connections. Check the exact
+change and choose Approve and run or Decline. Each review expires in
+10 minutes. Publishing is a separate request. After review, ask your app
+to check the request status. Completed content requests include the post ID.
+For edits, give the app the ID of the post or page. Editing a published
+item replaces its title and body on the live site.
+
+5. Manage access and data
+
+Each connection expires after 30 days. Disconnect an app in Settings >
+AI connections to block access and any outstanding approvals. Disabling
+connections or deactivating the plugin clears all AI connection data.
+Restoring through this plugin disconnects apps. Reconnect after recovery.
+For restores outside this plugin, disable connections again after recovery
+before bringing the site online.
+
+WordPress stores connection permissions, hashed tokens and activity on
+your site. Unreviewed requests include the proposed content. They expire
+after 10 minutes. Status results expire after one day and activity entries
+after 30 days. WordPress clears expired records on its scheduled cleanup.
+The selected tool results go to the app you connect and are subject to
+that provider's policies. The plugin sends no requests to a shared dashboard.
+
+AI access covers selected functions across the 20 modules. It does not
+include every administrative operation. Files, database, user accounts,
+logs and security findings provide limited summaries. No raw SQL, file
+editing, user credentials, database restores or arbitrary code installation
+are available to the AI. Plugin and theme updates are limited to supported
+versioned WordPress.org packages.
+
+If connection fails, confirm the URL in WordPress, HTTPS and permalinks.
+Your host must forward Authorization headers and route the site's
+/.well-known/ OAuth discovery paths and the REST path shown in setup to
+WordPress without caching them. For changes, check both the module switches
+and the permissions you approved in the app connection.
+
+
+6. Optional API key integrations
+
+Skip this section for direct Claude or Codex connections. A new key is
+assigned to the administrator who saves it. After upgrading, assign an
+existing or configuration-file key in Settings > SuperSite MCP.
+Assignments expire after 90 days. Upgrading from before 2.9.5 pauses existing keys.
+After deactivation, a database restore, a configuration key change or a password change,
+confirm the assignment again. Key holders can reset only their own rate limit.
+Check who holds it first. Remove or rotate a key you no longer trust.
+
+For an enabled change or backup download the first request returns HTTP
+409 and wprc_review_required. Show data.review_url and data.review_id to
+the owner. In Settings > SuperSite MCP, match the ID and check the
+request before approving. The integration must repeat the same request
+with the same key and parameters, adding the returned review ID as the
+X-WPRC-Approval header. Approval works once and expires ten minutes after
+the initial request. A declined, expired or mismatched retry returns 403.
+Older integrations must support this step to make changes. Monitoring
+does not require approval for every read. Keep sensitive modules off
+unless the integration needs them.
+
+7. Emergency stop and backups
+
+Use Settings > SuperSite MCP > Stop all remote access to disconnect apps and
+pause API access. Check Recent security events. Replace compromised keys,
+including keys in wp-config.php, before assigning again. Check the log before
+clearing it. Disconnecting apps removes their detailed history. Security
+events recorded since 2.9.5 remain in the local API log for up to 90 days
+with pruning during use. Five credential failures in ten minutes trigger
+a dashboard warning for one day. No automatic email is sent.
+
+New database and file backups, including pre-restore safety copies, require
+PHP Sodium and a separate random 32-byte key per site. Have your host set
+WPRC_BACKUP_DIR to a private directory outside all public roots (mode 0700)
+and expose a 64-character hexadecimal secret to PHP. In wp-config.php use
+define( 'WPRC_BACKUP_KEY', getenv( 'SUPERSITE_BACKUP_KEY' ) );
+Keep a recovery copy in a separate password manager. Losing it makes the
+encrypted backups unreadable. Keep older keys until their backups expire.
+Changing keys does not rewrite existing backups. Make room for private
+temporary files and an encrypted copy. Clean up leftover .part files after
+an interrupted job, only when no backup or restore is running.
+
+Download .enc files with owner approval. Keep an independent off-site copy.
+For database recovery, select the original file on the same site with the
+matching key. Older plain SQL dumps are still accepted. For offline recovery
+of SQL or ZIP archives use the recovery script from the release kit with
+PHP Sodium on a trusted computer. Never upload a backup to a public folder.
+Test recovery before removing older copies.
